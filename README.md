@@ -20,7 +20,7 @@ Autonomous AI agents are rapidly adopting **HTTP 402 (`x402`)** machine-to-machi
   - Stellar Expert: https://stellar.expert/explorer/testnet/contract/CAWPNNW2HG6IVIDA5YIWUZUGCWERN7KY4JHRGVRQUN7GVQRJ3FRMOE7C
   - Stellar Lab: https://lab.stellar.org/r/testnet/contract/CAWPNNW2HG6IVIDA5YIWUZUGCWERN7KY4JHRGVRQUN7GVQRJ3FRMOE7C
 - **Native XLM SAC Token:** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
-- **Public YouTube Demo Video (1m 55s, 1080p Live Stellar Testnet):** https://youtu.be/Yzbk1IgqTHY
+- **Public YouTube Demo Video (1m 55s, 1080p Live Stellar Testnet):** https://youtu.be/waFX8V9imCI
 - **Verified On-Chain Testnet Transactions:**
   1. `init_vault`: https://stellar.expert/explorer/testnet/tx/9cd241546a8ba993c84dc1b3cfa287d0754c1d4299c631d142d3032d6683b2ed
   2. `deposit` (`200 XLM` native SAC): https://stellar.expert/explorer/testnet/tx/05dd8b77d568f1fac33732e0e14b63e2bca1d4d1d2ad39caa21eeb7bde6525f9
