@@ -28,24 +28,60 @@ export function loadDeployment() {
   return JSON.parse(fs.readFileSync(DEPLOYMENT_PATH, 'utf8'));
 }
 
-export async function verifyStellarTestnetTx(txHash, horizonUrl = 'https://horizon-testnet.stellar.org') {
+export async function verifyStellarTestnetTx(
+  txHash,
+  horizonUrl = 'https://horizon-testnet.stellar.org',
+  expected = {}
+) {
   if (!txHash || !/^[0-9a-f]{64}$/i.test(String(txHash).trim())) {
     return { verified: false, reason: 'Invalid 64-char Stellar transaction hash.' };
   }
+  const cleanHash = txHash.trim();
   try {
-    const res = await fetch(`${horizonUrl}/transactions/${txHash.trim()}`, {
+    const res = await fetch(`${horizonUrl}/transactions/${cleanHash}`, {
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) {
       return { verified: false, reason: `Horizon Testnet returned HTTP ${res.status}` };
     }
     const tx = await res.json();
+    if (!tx.successful) {
+      return { verified: false, reason: 'Transaction was not successful on Stellar Testnet.' };
+    }
+    if (expected.agentPublicKey && tx.source_account !== expected.agentPublicKey) {
+      return {
+        verified: false,
+        reason: `Signer mismatch: expected delegated agent ${expected.agentPublicKey}, got ${tx.source_account}.`,
+      };
+    }
+
+    // Verify Soroban invoke_host_function operation on Horizon
+    let invokedSoroban = false;
+    try {
+      const opRes = await fetch(`${horizonUrl}/transactions/${cleanHash}/operations?limit=5`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (opRes.ok) {
+        const opData = await opRes.json();
+        const ops = opData?._embedded?.records || [];
+        invokedSoroban = ops.some((o) => o.type === 'invoke_host_function');
+      }
+    } catch {
+      // Non-fatal fallback if operations endpoint rate-limited
+    }
+
+    if (expected.requireSorobanInvoke && !invokedSoroban) {
+      return { verified: false, reason: 'Transaction does not contain a Soroban invoke_host_function call.' };
+    }
+
     return {
-      verified: Boolean(tx.successful),
+      verified: true,
       hash: tx.hash,
       ledger: tx.ledger,
       createdAt: tx.created_at,
       sourceAccount: tx.source_account,
+      invokedSoroban,
+      contractId: expected.contractId || null,
       feeCharged: tx.fee_charged,
       explorerUrl: `https://stellar.expert/explorer/testnet/tx/${tx.hash}`,
     };
@@ -110,8 +146,8 @@ function renderDashboardHtml(dep) {
     <div class="hero">
       <div>
         <span class="pill">STELLAR HACKS: FULL ORBIT · LIVE SOROBAN TESTNET</span>
-        <h1>Aegis402 — Delegated Smart-Account Policy Vault & x402 SLA Escrow</h1>
-        <p class="sub">Non-custodial Soroban spending guardrails for autonomous AI agents: HTTP 402 (x402) atomic SAC settlement, replay protection & deterministic pro-rata SLA rebates.</p>
+        <h1>Aegis402 — Soroban Policy Vault & x402 SLA Escrow</h1>
+        <p class="sub">• Non-custodial agent spend caps &nbsp;• Replay-protected HTTP 402 SAC settlement &nbsp;• Pro-rata SLA auto-refunds</p>
       </div>
       <div style="text-align:right">
         <span class="pill ok" id="rpcBadge">Stellar Testnet Live</span>
@@ -144,8 +180,8 @@ function renderDashboardHtml(dep) {
 
     <div class="grid2">
       <div class="card">
-        <h3 style="margin-top:0">Live HTTP 402 (x402) Machine-to-Machine Handshake</h3>
-        <p class="sub" style="margin-bottom:12px">1. Agent requests gated RWA oracle feed → Server returns <strong>HTTP 402 Payment Required</strong>.<br>2. Agent proves live Stellar Testnet Soroban settlement tx → Server verifies on Horizon Testnet & unlocks <strong>HTTP 200 OK</strong>.</p>
+        <h3 style="margin-top:0">Live HTTP 402 (x402) Handshake</h3>
+        <p class="sub" style="margin-bottom:12px">• Step 1: Unpaid request → <strong>HTTP 402 Payment Required</strong><br>• Step 2: Verify agent Soroban tx on Horizon → <strong>HTTP 200 OK</strong></p>
         <div style="display:flex; gap:10px; margin-bottom:12px">
           <button class="btn sec" onclick="runStep1()">1. Request Without Payment (HTTP 402)</button>
           <button class="btn" onclick="runStep2()">2. Verify Live Testnet Tx & Unlock (HTTP 200)</button>
@@ -262,7 +298,11 @@ export function createAegisServer({ verifyTxFn = verifyStellarTestnetTx, fetchLe
         return;
       }
 
-      const proof = await verifyTxFn(String(proofTx), dep.horizonUrl);
+      const proof = await verifyTxFn(String(proofTx), dep.horizonUrl, {
+        agentPublicKey: dep.agentPublicKey,
+        contractId: dep.contractId,
+        requireSorobanInvoke: true,
+      });
       if (!proof.verified) {
         res.writeHead(402, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'INVALID_PAYMENT_PROOF', detail: proof.reason }));

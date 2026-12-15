@@ -2,14 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createAegisServer, loadDeployment } from '../src/x402_server.mjs';
+import { createAegisServer, loadDeployment, verifyStellarTestnetTx } from '../src/x402_server.mjs';
+
+test('verifyStellarTestnetTx rejects malformed hashes cleanly', async () => {
+  const bad = await verifyStellarTestnetTx('not-a-hash', 'https://horizon-testnet.stellar.org', {
+    agentPublicKey: 'GBT462C5ECFWZLXW3O7K4ZDT5TUY7DXD5G6NRA2FFQFPQGPMDXVQU5JD',
+    requireSorobanInvoke: true,
+  });
+  assert.equal(bad.verified, false);
+});
 
 test('HTTP 402 x402 endpoint challenges unpaid agents and unlocks on verified Stellar Testnet tx', async () => {
   const server = createAegisServer({
-    verifyTxFn: async (hash) => ({
-      verified: hash === 'a'.repeat(64),
+    verifyTxFn: async (hash, _horizon, expected) => ({
+      verified: hash === 'a'.repeat(64) && Boolean(expected?.agentPublicKey) && Boolean(expected?.requireSorobanInvoke),
       hash,
       ledger: 999999,
+      invokedSoroban: true,
       explorerUrl: `https://stellar.expert/explorer/testnet/tx/${hash}`,
     }),
     fetchLedgerFn: async () => ({ sequence: 999999 }),
