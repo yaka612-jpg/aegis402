@@ -1,0 +1,10 @@
+target/
+node_modules/
+.tools/
+.secrets/
+.stellar/
+.env
+.env.*
+*.secret
+docs/*.mp4
+.DS_Store

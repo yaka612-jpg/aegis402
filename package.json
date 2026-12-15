@@ -1,0 +1,11 @@
+{
+  "name": "aegis402",
+  "version": "1.0.0",
+  "description": "Delegated Smart-Account Policy Vault & Cryptographic HTTP 402 (x402) AI-Agent Micropayment + SLA Escrow on Stellar Soroban",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node src/x402_server.mjs"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aegis402 — Delegated Smart-Account Policy Vault & x402 SLA Escrow on Stellar Soroban</title>
+  <style>
+    :root { --bg:#070b14; --card:#101726; --border:#1e2b45; --text:#e8eefc; --muted:#8fa3c8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif; background:radial-gradient(circle at top,#111d36 0%,#070b14 60%); color:var(--text); }
+    .wrap { max-width:1280px; margin:0 auto; padding:24px; }
+    .hero { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    h1 { margin:0 0 6px; font-size:28px; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); margin:0; font-size:14px; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.35); }
+    .pill.ok { background:rgba(34,197,94,.14); color:var(--ok); border-color:rgba(34,197,94,.35); }
+    .pill.warn { background:rgba(245,158,11,.14); color:var(--warn); border-color:rgba(245,158,11,.35); }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+    .grid2 { display:grid; grid-template-columns:1.15fr 0.85fr; gap:16px; margin-bottom:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .kpi-label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+    .kpi-val { font-size:24px; font-weight:700; margin-top:6px; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; word-break:break-all; color:#cbd5f5; }
+    .btn { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:13px; }
+    .btn.sec { background:#18243b; border:1px solid var(--border); }
+    .btn:hover { filter:brightness(1.08); }
+    pre { background:#060a12; border:1px solid var(--border); border-radius:10px; padding:12px; overflow:auto; font-size:12px; color:#93c5fd; max-height:240px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th,td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="pill">STELLAR HACKS: FULL ORBIT · LIVE SOROBAN TESTNET</span>
+        <h1>Aegis402 — Delegated Smart-Account Policy Vault & x402 SLA Escrow</h1>
+        <p class="sub">Non-custodial Soroban spending guardrails for autonomous AI agents: HTTP 402 (x402) atomic SAC settlement, replay protection & deterministic pro-rata SLA rebates.</p>
+      </div>
+      <div style="text-align:right">
+        <span class="pill ok" id="rpcBadge">Stellar Testnet Live</span>
+        <div class="mono" style="margin-top:8px" id="ledgerText">Checking Soroban RPC...</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="kpi-label">Delegated Per-Call / Daily Cap</div>
+        <div class="kpi-val">25 / 100 XLM</div>
+        <div class="sub">Enforced on-chain in Soroban persistent storage</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">x402 Invoice Settled (Testnet)</div>
+        <div class="kpi-val" style="color:var(--ok)">12.50 XLM</div>
+        <div class="sub">Replay-protected BytesN&lt;32&gt; receipt</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">SLA Escrow Pro-Rata Split</div>
+        <div class="kpi-val" style="color:var(--warn)">15 / 5 XLM</div>
+        <div class="sub">75% uptime vs 99.5% SLA → 25% buyer refund</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Smart Contract Guardrails</div>
+        <div class="kpi-val">7 / 7 Tests</div>
+        <div class="sub">Cap, Replay, Merchant Allowlist, Expiry & Freeze</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Live HTTP 402 (x402) Machine-to-Machine Handshake</h3>
+        <p class="sub" style="margin-bottom:12px">1. Agent requests gated RWA oracle feed → Server returns <strong>HTTP 402 Payment Required</strong>.<br>2. Agent proves live Stellar Testnet Soroban settlement tx → Server verifies on Horizon Testnet & unlocks <strong>HTTP 200 OK</strong>.</p>
+        <div style="display:flex; gap:10px; margin-bottom:12px">
+          <button class="btn sec" onclick="runStep1()">1. Request Without Payment (HTTP 402)</button>
+          <button class="btn" onclick="runStep2()">2. Verify Live Testnet Tx & Unlock (HTTP 200)</button>
+        </div>
+        <pre id="x402Out">Click Step 1 or Step 2 to run the live HTTP 402 -> Stellar Testnet verification handshake...</pre>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Deployed Soroban Contract & Identities</h3>
+        <div style="margin-bottom:8px"><span class="kpi-label">Contract ID</span><div class="mono"><a id="contractLink" target="_blank"></a></div></div>
+        <div style="margin-bottom:8px"><span class="kpi-label">Native XLM SAC Token</span><div class="mono" id="sacId"></div></div>
+        <div style="margin-bottom:8px"><span class="kpi-label">Owner Vault Admin</span><div class="mono" id="ownerPub"></div></div>
+        <div style="margin-bottom:8px"><span class="kpi-label">Delegated AI Agent</span><div class="mono" id="agentPub"></div></div>
+        <div><span class="kpi-label">Allowlisted API Merchant</span><div class="mono" id="merchantPub"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Verified Stellar Testnet On-Chain Transactions</h3>
+      <table>
+        <thead><tr><th>Signer Role</th><th>Ledger</th><th>Transaction Hash (Click to Verify on Stellar Expert)</th><th>Status</th></tr></thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    const DEP = {"project":"Aegis402","network":"Stellar Testnet","networkPassphrase":"Test SDF Network ; September 2015","rpcUrl":"https://soroban-testnet.stellar.org","horizonUrl":"https://horizon-testnet.stellar.org","deployedAtUtc":"2026-12-15T01:17:20.465Z","contractId":"CAWPNNW2HG6IVIDA5YIWUZUGCWERN7KY4JHRGVRQUN7GVQRJ3FRMOE7C","contractExplorerUrl":"https://stellar.expert/explorer/testnet/contract/CAWPNNW2HG6IVIDA5YIWUZUGCWERN7KY4JHRGVRQUN7GVQRJ3FRMOE7C","sacTokenId":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","ownerPublicKey":"GDZU5EPRLY6XHF3RL6LZTLXQPS6CNQTRUH5PQ2HMNCEGF4L7OFHAO5U4","agentPublicKey":"GBT462C5ECFWZLXW3O7K4ZDT5TUY7DXD5G6NRA2FFQFPQGPMDXVQU5JD","merchantPublicKey":"GBWCCND3G3JG2FPBHYIH4VMSVYGN5MB2DBVJY5GYKRJUGNOP2HRZHCPQ","deployedLedger":6254744,"policyExpiresLedger":6374744,"demoInvoiceIdHex":"a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90","demoResourceHashHex":"11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff","demoEscrowInvoiceIdHex":"ff00ee11dd22cc33bb44aa5599668877ff00ee11dd22cc33bb44aa5599668877","verifiedTransactions":{"ownerTransactions":[{"hash":"2a460f7571c60788974ae08fbcaf0b2749f1c78091beb9ab0a4f23199ee6e2bf","ledger":6254756,"createdAt":"2026-12-15T01:17:13Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/2a460f7571c60788974ae08fbcaf0b2749f1c78091beb9ab0a4f23199ee6e2bf"},{"hash":"72d0b1f3b451f81a4a20a74b2f7f466a7a08c32acd0c0b1e2893728963bcd32c","ledger":6254750,"createdAt":"2026-12-15T01:16:43Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/72d0b1f3b451f81a4a20a74b2f7f466a7a08c32acd0c0b1e2893728963bcd32c"},{"hash":"05dd8b77d568f1fac33732e0e14b63e2bca1d4d1d2ad39caa21eeb7bde6525f9","ledger":6254748,"createdAt":"2026-12-15T01:16:33Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/05dd8b77d568f1fac33732e0e14b63e2bca1d4d1d2ad39caa21eeb7bde6525f9"},{"hash":"9cd241546a8ba993c84dc1b3cfa287d0754c1d4299c631d142d3032d6683b2ed","ledger":6254746,"createdAt":"2026-12-15T01:16:23Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/9cd241546a8ba993c84dc1b3cfa287d0754c1d4299c631d142d3032d6683b2ed"},{"hash":"d320e0733dd495c9b192c448e06637d37bb37cb4ca322d7313d580f174920c99","ledger":6254744,"createdAt":"2026-12-15T01:16:13Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/d320e0733dd495c9b192c448e06637d37bb37cb4ca322d7313d580f174920c99"},{"hash":"1c3be133348f171ba49e5373cbf444d1aa605a0ef0ce3712b324ac0082e98ce6","ledger":6254743,"createdAt":"2026-12-15T01:16:08Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/1c3be133348f171ba49e5373cbf444d1aa605a0ef0ce3712b324ac0082e98ce6"},{"hash":"63f846924b0a577416e4f22fb07b516a448060ff086876100727292f5ae8b1b0","ledger":6254739,"createdAt":"2026-12-15T01:15:48Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/63f846924b0a577416e4f22fb07b516a448060ff086876100727292f5ae8b1b0"}],"agentTransactions":[{"hash":"9598b619fe649f12f641e6a3226fdf7050a07eb8f0cd6c2beff87447ca4dd61b","ledger":6254754,"createdAt":"2026-12-15T01:17:03Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/9598b619fe649f12f641e6a3226fdf7050a07eb8f0cd6c2beff87447ca4dd61b"},{"hash":"42eff8dbb95bc1d05183643dc7c313e51b372feabbeaa67ad82fd47c05b94487","ledger":6254752,"createdAt":"2026-12-15T01:16:53Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/42eff8dbb95bc1d05183643dc7c313e51b372feabbeaa67ad82fd47c05b94487"},{"hash":"a83498cc81758d754620767d8efe1b0517d569cbb2030a68456ac3df0f3f3b33","ledger":6254740,"createdAt":"2026-12-15T01:15:53Z","successful":true,"explorerUrl":"https://stellar.expert/explorer/testnet/tx/a83498cc81758d754620767d8efe1b0517d569cbb2030a68456ac3df0f3f3b33"}]}};
+    const cLink = document.getElementById('contractLink');
+    cLink.textContent = DEP.contractId;
+    cLink.href = DEP.contractExplorerUrl || ('https://stellar.expert/explorer/testnet/contract/' + DEP.contractId);
+    document.getElementById('sacId').textContent = DEP.sacTokenId;
+    document.getElementById('ownerPub').textContent = DEP.ownerPublicKey;
+    document.getElementById('agentPub').textContent = DEP.agentPublicKey;
+    document.getElementById('merchantPub').textContent = DEP.merchantPublicKey;
+
+    const allTxs = [
+      ...(DEP.verifiedTransactions?.agentTransactions || []).map(t => ({ role: 'AI Agent (x402 / SLA)', ...t })),
+      ...(DEP.verifiedTransactions?.ownerTransactions || []).map(t => ({ role: 'Vault Owner (Policy / Settle)', ...t })),
+    ].slice(0, 8);
+    const tbody = document.getElementById('txBody');
+    allTxs.forEach(t => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + t.role + '</td><td>' + t.ledger + '</td><td class="mono"><a target="_blank" href="' + t.explorerUrl + '">' + t.hash + '</a></td><td><span class="pill ok">SUCCESS</span></td>';
+      tbody.appendChild(tr);
+    });
+
+    fetch('/api/testnet-status').then(r => r.json()).then(d => {
+      if (d.latestLedger?.sequence) {
+        document.getElementById('ledgerText').textContent = 'Live Testnet Ledger #' + d.latestLedger.sequence;
+      }
+    }).catch(() => {});
+
+    async function runStep1() {
+      const out = document.getElementById('x402Out');
+      const res = await fetch('/api/x402/institutional-rwa-feed');
+      const body = await res.json();
+      out.textContent = 'HTTP ' + res.status + ' ' + res.statusText + '\n' + JSON.stringify(body, null, 2);
+    }
+
+    async function runStep2() {
+      const out = document.getElementById('x402Out');
+      out.textContent = 'Verifying live Soroban transaction against Stellar Horizon Testnet...';
+      const proofTx = (DEP.verifiedTransactions?.agentTransactions?.[0]?.hash) || (DEP.verifiedTransactions?.ownerTransactions?.[0]?.hash) || '';
+      const res = await fetch('/api/x402/institutional-rwa-feed', {
+        headers: { 'X-Stellar-Payment-Tx': proofTx }
+      });
+      const body = await res.json();
+      out.textContent = 'HTTP ' + res.status + ' ' + res.statusText + '\n' + JSON.stringify(body, null, 2);
+    }
+  </script>
+</body>
+</html>
