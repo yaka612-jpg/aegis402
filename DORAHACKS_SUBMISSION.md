@@ -3,6 +3,7 @@
 - **Project Name:** `Aegis402`
 - **One-Line Pitch:** `Non-custodial Soroban Smart-Account Policy Vault & cryptographic HTTP 402 (x402) AI-agent micropayment + SLA escrow on Stellar.`
 - **GitHub Repository:** `https://github.com/yaka612-jpg/aegis402`
+- **Public YouTube Demo Video (1m 55s, 1080p):** `https://youtu.be/Yzbk1IgqTHY`
 - **Live Testnet Soroban Contract ID:** `CAWPNNW2HG6IVIDA5YIWUZUGCWERN7KY4JHRGVRQUN7GVQRJ3FRMOE7C`
 - **Stellar Expert Contract Explorer:** `https://stellar.expert/explorer/testnet/contract/CAWPNNW2HG6IVIDA5YIWUZUGCWERN7KY4JHRGVRQUN7GVQRJ3FRMOE7C`
 - **Key Verified Testnet Tx Hashes:**
